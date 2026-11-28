@@ -730,6 +730,43 @@ function checkNoteAfterEveryLink(host, where, programs) {
   if (d2 !== want) fail("知らない区分で枠が減る", `描画 ${d2} / 全体 ${want}`);
 }
 
+// ⚠️ キャンペーン単価は期限を過ぎたら自動で通常単価に戻る（campaign.until の日まで有効）。
+//    戻らないと 28卒で neo が OfferBox より上に並び続けるが、画面上は何も壊れて見えない。
+//    今日の日付では片側しか通らないので、期限の前日・当日・翌日を差し込んで見る。
+{
+  const h = loadAffiliate();
+  const P = h.Affiliate._programs;
+  const vf = h.Affiliate._valueFor;
+  let checked = 0;
+  for (const id of Object.keys(P)) {
+    const c = P[id].campaign;
+    if (!c) continue;
+    checked++;
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(c.until || "")) {
+      fail("キャンペーンの期限が日付でない", `${id}: ${c.until}`);
+      continue;
+    }
+    const next = new Date(Date.parse(c.until + "T00:00:00Z") + 86400000).toISOString().slice(0, 10);
+    for (const y of P[id].years || [""]) {
+      const cv = typeof c.value === "object" ? c.value[y] : c.value;
+      const bv = typeof P[id].value === "object" ? P[id].value[y] : P[id].value;
+      if (vf(P[id], y, c.until) !== cv) fail("期限当日にキャンペーン単価になっていない", `${id} ${y}: ${vf(P[id], y, c.until)} / 期待 ${cv}`);
+      if (vf(P[id], y, next) !== bv) fail("期限の翌日に通常単価へ戻らない", `${id} ${y}: ${vf(P[id], y, next)} / 期待 ${bv}`);
+    }
+  }
+  cov.covered("キャンペーンを持つ案件", checked, 1);
+
+  // neo の28卒は期限後に OfferBox（827）を下回る。並び順まで入れ替わるかを見る。
+  const SEG = h.Affiliate._segments || [];
+  const sg = SEG.find(x => x.year === "2028");
+  if (P.neo && P.neo.campaign && P.offerbox && sg) {
+    const before = h.Affiliate.selectBySegment(80, sg.id, P.neo.campaign.until).blocks[0].programs;
+    const after = h.Affiliate.selectBySegment(80, sg.id, "2099-01-01").blocks[0].programs;
+    if (before.indexOf("neo") > before.indexOf("offerbox")) fail("キャンペーン中に neo が OfferBox より後ろ", before.join(" > "));
+    if (after.indexOf("neo") < after.indexOf("offerbox")) fail("期限後も neo が OfferBox より前", after.join(" > "));
+  }
+}
+
 // --- 出力 ---
 console.log("広告枠の不変条件を検査");
 cov.print();
