@@ -801,3 +801,7 @@ HTMLの並びを1行動かすだけで壊れるうえ、広告が返ってこな
 - neo の対象学年を 2027・2028年卒に修正（A8で再確認。26卒は対象外になっていた）。学年別報酬 27卒30,000円 / 28卒7,000円は **2027-01-23までのキャンペーン**。期限後は `value` を { "2027": 5461, "2028": 485 } に直す
 - affiliate_* イベントに ab_group と segment を付与。affiliate_segment_select で選択を計測
 - 次: 公開後に A8「広告掲載URL管理」へOfferBox掲載URLを提出（本人作業）。12月中旬に affiliate_click / visible と segment 別の反応を確認
+
+## 2026-11-28: 記事ページの送客を直す（PR #7）
+- 記事・分野ページ26面で、アフィリエイトボタンが紺の地に紺の文字で読めなかった（`.legal-body a` が `.af-link` より詳細度が上）。`.af-block a.af-link` に修正。記事側のクリックがほぼ0だった一因の可能性が高い
+- 性格検査の記事（自己分析の節）に本文中の枠 `#affiliate-inline`（data-programs="offerbox"）を追加。placement は `article-spi-seikaku-kensa-inline` で記事末の枠と分けて測る
