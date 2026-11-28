@@ -23,6 +23,8 @@ var Affiliate = (function () {
     kimisuka_spi: {
       program: "kimisuka",
       audience: "student",          // 成果条件が「学生からのお申し込み」限定
+      years: ["2027", "2028"],
+      value: 661,                   // 700円 × 確定率94.48%（2026-11-28 A8）
       conversion: "signup",         // 登録で成果。面談は不要
       active: true,
       anchor: "キミスカのSPI対策",
@@ -33,6 +35,7 @@ var Affiliate = (function () {
     },
     kimisuka_general: {
       program: "kimisuka",
+      years: ["2027", "2028"],
       audience: "student",
       conversion: "signup",
       active: false,                // 予備の素材。いまはどの帯にも出していない
@@ -41,6 +44,35 @@ var Affiliate = (function () {
       pixel: "https://www12.a8.net/0.gif?a8mat=4BAEXK+6FLN3M+24ZO+HV7V6",
       lead: "企業からスカウトが届く就活サービスです。",
       note: "対象は2027年卒・2028年卒の学生の方です。既卒・転職活動中の方はお申し込みいただけません。"
+    },
+    // A8（2026-10-01提携、2026-11-28にリンク取得）。登録＋30日以内の本人確認で成果。
+    // 報酬900円・確定率91.87%（実効約827円）。キミスカ（700円）より実効が高い。
+    // 素材049を使う（EPC 10.56）。EPC最高は001（15.85）だが「OfferBox」の1語だけで、
+    // 何のサービスか分からない。049は配布物の文言が適性検査の文脈に合う。
+    // ⚠️ 広告主のNG表現: 断定・最上級（「必ずオファーが届く」「No.1」「大手企業から
+    //    スカウトが届く」等）。lead は配布物の文言のまま、言い足さない。
+    // ⚠️ 登録を条件にしたインセンティブ（デジタル資料含む）は禁止。
+    //    有料教材・特典と組み合わせて「登録したら〇〇」にしないこと。
+    // 公開後に A8「広告掲載URL管理」へ掲載URLを提出する（広告主の指定）。
+    offerbox: {
+      program: "offerbox",
+      years: ["2027", "2028"],
+      value: 827,                   // 900円 × 確定率91.87%
+      audience: "student",
+      conversion: "signup",
+      active: true,
+      anchor: "OfferBox",
+      href: "https://px.a8.net/svt/ejp?a8mat=4BAEXK+6EERW2+48ZS+68U4Y",
+      pixel: "https://www13.a8.net/0.gif?a8mat=4BAEXK+6EERW2+48ZS+68U4Y",
+      lead: "適性診断から始まるあなたの「強み」を生かした就活",
+      // 対象: 2027年卒・2028年卒予定の学生（大学・大学院・専門学校、卒業後1年以内の既卒を含む）。
+      // 否認: 連絡不通・入力不備・利用意思なし（ログインしない）・重複など。
+      note: "対象は2027年卒・2028年卒予定の学生の方です（卒業後1年以内の既卒の方を含みます）。登録後30日以内に本人確認が必要です。",
+      verified: {
+        date: "2026-11-28",
+        anchor: "OfferBox",
+        years: ["2027", "2028"]
+      }
     },
     // A8。成果条件が「面談実施」＝登録だけでは成果にならない面談型。
     // 素材001（クリック率3.65%）を使う。素材002「就職エージェントneo」は0.99%。
@@ -55,6 +87,12 @@ var Affiliate = (function () {
     // referrerpolicy はA8の配布物には無いので付けない。
     neo: {
       program: "neo",
+      years: ["2027", "2028"],
+      // 学年で報酬が違う（同じリンク。学年は申込内容で判定される）。確定率24.27%は学年共通。
+      // 27卒 30,000円 / 28卒 7,000円 は 2026-11-23〜2027-01-23 のキャンペーン値。
+      // ⚠️ 期限後は 22,500円 / 2,000円 に戻る見込み → 2027年卒 5,461 / 2028年卒 485 に直す
+      //    （28卒は OfferBox の 827 を下回り、並び順が入れ替わる）。
+      value: { "2027": 7281, "2028": 1699 },
       audience: "student",
       conversion: "interview",      // 面談を実施して初めて成果になる
       active: true,
@@ -66,16 +104,18 @@ var Affiliate = (function () {
       //   ・広告主新規 ・WEB申込後30日以内の面談実施完了
       //   ・対象は2026年卒・2027年卒 ← 2028年卒と書いていたのは誤りだった
       //   ・希望勤務地は東京/神奈川/千葉/埼玉/大阪/京都/兵庫
+      // 2026-11-28に再確認: 対象は2027年卒・2028年卒に変わっていた（26卒は対象外）。
+      //   成果地点は申込後90日以内の面談完了。否認: 1世帯2回以上・就職意思のない面談・外国籍・リスティング違反
       // 対象外の人に申し込ませると全件否認になるので、学年と勤務地の両方を書く。
-      note: "対象は2026年卒・2027年卒の学生で、希望勤務地が東京・神奈川・千葉・埼玉・大阪・京都・兵庫の方です。登録後にキャリアアドバイザーとの面談があります。",
+      note: "対象は2027年卒・2028年卒の学生で、希望勤務地が東京・神奈川・千葉・埼玉・大阪・京都・兵庫の方です。登録後にキャリアアドバイザーとの面談があります。",
       // ASPの管理画面で実際に確認した事実。test/affiliate.spec.js がこれと
       // anchor / note を突き合わせる。手で書いた文言が配布物や成果条件から
       // ずれても、目視では気づけないため（実際に「最短1日」「2028年卒」の
       // 2箇所がずれたまま本番で動いていた）。
       verified: {
-        date: "2026-09-03",
+        date: "2026-11-28",
         anchor: "最短10日で内定獲得可能！就職エージェントneo",  // 配布物の文言そのまま
-        years: ["2026", "2027"]                                  // 成果条件の対象学年
+        years: ["2027", "2028"]                                  // 成果条件の対象学年
       }
     },
     // アクセストレード。配布物に referrerpolicy が含まれる（A8には無い）。
@@ -119,6 +159,12 @@ var Affiliate = (function () {
     var p = params || {};
     if (p.profile === undefined) {
       p.profile = (typeof ACTIVE_PROFILE !== "undefined" && ACTIVE_PROFILE) ? ACTIVE_PROFILE : "spi";
+    }
+    // ABテストの群を乗せる。app.js の trackEvent は一括で付けているが、
+    // ここは gtag を直接呼ぶので素通りしていた（2026-09-30に発覚。
+    // affiliate_* だけ ab_group が (not set) で、群別のクリック率が出せなかった）。
+    if (p.ab_group === undefined && typeof abGroup === "function") {
+      p.ab_group = abGroup();
     }
     gtag("event", name, p);
   }
@@ -232,7 +278,8 @@ var Affiliate = (function () {
           creative: id,
           score_band: opt.band || "unknown",
           placement: opt.placement || "unknown",
-          audience: p.audience
+          audience: p.audience,
+          segment: opt.segment || "none"
         });
       });
       item.appendChild(a);
@@ -248,7 +295,8 @@ var Affiliate = (function () {
         creative: id,
         score_band: opt.band || "unknown",
         placement: opt.placement || "unknown",
-        audience: p.audience
+        audience: p.audience,
+        segment: opt.segment || "none"
       });
 
       // 計測用の1x1。落とすとASP側の計測が壊れるので必ずセットで入れる。
@@ -274,7 +322,8 @@ var Affiliate = (function () {
       score_band: opt.band || "unknown",
       placement: opt.placement || "unknown",
       creative_count: ids.length,
-      audience: aud || "unknown"
+      audience: aud || "unknown",
+      segment: opt.segment || "none"
     };
     track("affiliate_view", viewParams);
     // 描画した回数（上）と、実際に見られた回数（下）を分けて測る。
@@ -294,7 +343,7 @@ var Affiliate = (function () {
     // 枠の中の並び順は、登録型を先・面談型を後ろにする。
     // 面談型は成果条件が重いぶん成果率が低いので、軽いほうを先に見せる。
     // ⚠️ 置き換えではなく並べる。どちらの期待値が上かは測って決める。
-    var all = ["kimisuka_spi", "neo", "uzuz_it", "uzuz_second"];
+    var all = ["kimisuka_spi", "offerbox", "neo", "uzuz_it", "uzuz_second"];
 
     // ⚠️ 「点数が無い面」と「点数を取ろうとして失敗した」を区別する。
     //    記事ページには試験の点数が存在しない（undefined）。これを
@@ -356,17 +405,131 @@ var Affiliate = (function () {
     return { band: band, blocks: blocks };
   }
 
+  // ============================================================
+  // 利用者が選ぶ区分（卒業年 / 既卒）
+  // ============================================================
+  // 同じ「学生」でも、卒業年で成果条件と単価が大きく違う（neo は学年で報酬が違い、
+  // 対象外の学年が申し込むと全件否認）。区分を1タップで選んでもらい、その区分で
+  // 成果になる案件だけを、1件あたりの実効単価（value）の高い順に出す。
+  // ⚠️ 推定はしない（AUDIENCES の注意どおり）。選ばれるまでは従来どおり全部の枠を出す。
+  //    ストレージが使えない環境では毎回全部を出すだけで、壊れない。
+  // 学生の区分は PROGRAMS[].years で絞る。years は注記の学年と一致することを
+  // test/affiliate.spec.js が確かめる（手書きの2箇所がずれると否認経路ができる）。
+  var SEGMENTS = [
+    { id: "y2027", audience: "student", year: "2027", label: "2027年卒",
+      heading: "2027年卒の学生の方" },
+    { id: "y2028", audience: "student", year: "2028", label: "2028年卒",
+      heading: "2028年卒の学生の方" },
+    { id: "career", audience: "career", label: "既卒・第二新卒・転職",
+      heading: AUD_HEADINGS.career }
+  ];
+  var SEG_KEY = "af_segment_v1";
+  function findSegment(id) {
+    for (var i = 0; i < SEGMENTS.length; i++) if (SEGMENTS[i].id === id) return SEGMENTS[i];
+    return null;
+  }
+  function loadSegment() {
+    try { return findSegment(window.localStorage.getItem(SEG_KEY)) ? window.localStorage.getItem(SEG_KEY) : null; }
+    catch (e) { return null; }
+  }
+  function saveSegment(v) {
+    try {
+      if (v) window.localStorage.setItem(SEG_KEY, v);
+      else window.localStorage.removeItem(SEG_KEY);
+    } catch (e) { /* 保存できなくても表示は続ける */ }
+  }
+
+  // 1件あたりの実効単価（額面 × 確定率）。学年で報酬が違う案件は { "2027": n } で持つ。
+  function valueFor(p, year) {
+    var v = p && p.value;
+    if (v && typeof v === "object") return v[year] || 0;
+    return v || 0;
+  }
+
   /**
-   * 属性ごとの枠をまとめて描く。枠ごとに子要素を作って render() に渡すので、
+   * 区分に合う枠を1つだけ返す。合う案件が無ければ null（呼び出し側で全部の枠に戻す）。
+   * 並びは実効単価の高い順。value が無い案件は後ろ。
+   */
+  function selectBySegment(percent, segId) {
+    var seg = findSegment(segId);
+    if (!seg) return null;
+    var sel = selectByScore(percent);
+    var ids = sel.programs.filter(function (id) {
+      var p = PROGRAMS[id];
+      if (!p || p.audience !== seg.audience) return false;
+      if (seg.year) return (p.years || []).indexOf(seg.year) !== -1;
+      return true;
+    });
+    if (!ids.length) return null;
+    var pos = {};
+    ids.forEach(function (id, i) { pos[id] = i; });
+    ids.sort(function (a, b) {
+      var d = valueFor(PROGRAMS[b], seg.year) - valueFor(PROGRAMS[a], seg.year);
+      return d || pos[a] - pos[b];
+    });
+    return { band: sel.band, segment: seg.id,
+             blocks: [{ audience: seg.audience, heading: seg.heading, programs: ids }] };
+  }
+
+  // スコア帯ごとの一言。枠の先頭に置き、自分の結果と次の一手をつなぐ。
+  // ⚠️ 広告主のNG表現（断定・最上級・「必ず」「No.1」）を書かない。
+  //    ここはサイトの地の文で、特定の案件の効果をうたわない。
+  var BAND_INTROS = {
+    high: "この調子で、自己分析や企業探しも早めに進めておきましょう。",
+    mid:  "苦手分野の練習と並行して、就活の準備も進めておくと安心です。",
+    low:  "選考対策をひとりで進めるのが不安なら、無料で相談できるサービスもあります。"
+  };
+
+  /**
+   * 枠をまとめて描く。枠ごとに子要素を作って render() に渡すので、
    * PR表記も注記も枠の数だけ出る（1つにまとめない）。
+   *
+   * 区分が選ばれていれば（opt.segment か保存済みの値）その区分の枠だけを出す。
+   * 関係のないリンクとPR表記の壁が消え、成果になる案件だけが単価順に並ぶ。
+   * 選ばれていなければ、区分を選ぶボタンと属性ごとの全部の枠を出す（従来どおり）。
    */
   function renderAll(host, opt) {
     if (!host) return 0;
     opt = opt || {};
-    var sel = selectByAudience(opt.percent);
+    var all = selectByAudience(opt.percent);
     host.innerHTML = "";
-    if (!sel.blocks.length) { host.style.display = "none"; return 0; }
+    if (!all.blocks.length) { host.style.display = "none"; return 0; }
     host.style.display = "";
+
+    var segId = opt.segment !== undefined ? opt.segment : loadSegment();
+    var sel = (segId && selectBySegment(opt.percent, segId)) || all;
+    var chosen = sel !== all;
+
+    if (BAND_INTROS[sel.band]) host.appendChild(el("p", "af-intro", BAND_INTROS[sel.band]));
+
+    var picker = el("div", "af-picker");
+    if (chosen) {
+      var sw = el("button", "af-switch", "卒業年を選び直す");
+      sw.type = "button";
+      sw.addEventListener("click", function () {
+        saveSegment(null);
+        renderAll(host, { percent: opt.percent, placement: opt.placement, segment: null });
+      });
+      picker.appendChild(sw);
+    } else {
+      picker.appendChild(el("p", "af-picker-q", "卒業年を選ぶと、対象になる案内だけを表示します"));
+      SEGMENTS.forEach(function (sg) {
+        if (!selectBySegment(opt.percent, sg.id)) return;   // 案件の無い区分のボタンは出さない
+        var btn = el("button", "af-pick", sg.label);
+        btn.type = "button";
+        btn.addEventListener("click", function () {
+          saveSegment(sg.id);
+          track("affiliate_segment_select", {
+            segment: sg.id,
+            score_band: all.band,
+            placement: opt.placement || "unknown"
+          });
+          renderAll(host, { percent: opt.percent, placement: opt.placement, segment: sg.id });
+        });
+        picker.appendChild(btn);
+      });
+    }
+    host.appendChild(picker);
 
     var drawn = 0;
     sel.blocks.forEach(function (b) {
@@ -376,7 +539,8 @@ var Affiliate = (function () {
         programs: b.programs,
         band: sel.band,
         placement: opt.placement,
-        heading: b.heading
+        heading: b.heading,
+        segment: sel.segment || "none"
       });
       if (ok) drawn++;
     });
@@ -388,6 +552,9 @@ var Affiliate = (function () {
     render: render,
     renderAll: renderAll,
     selectByAudience: selectByAudience,
+    selectBySegment: selectBySegment,
+    _segments: SEGMENTS,
+    _valueFor: valueFor,
     selectByScore: selectByScore,
     scoreBand: scoreBand,
     _programs: PROGRAMS      // テスト用

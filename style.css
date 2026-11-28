@@ -1509,6 +1509,30 @@ button.cta-btn { border: none; font-size: 16px; cursor: pointer; font-family: in
 }
 .af-link:hover { background: #283593; }
 .af-lead { font-size: 14px; color: #444; margin-bottom: 10px; }
+/* 卒業年の選択。選ぶと、その年に成果条件が合う案件だけが単価順に出る（affiliate.js）。 */
+.af-intro { font-size: 15px; color: #333; margin: 20px 0 8px; }
+.af-picker { margin: 8px 0 4px; }
+.af-picker-q { font-size: 14px; color: #555; margin-bottom: 8px; }
+.af-pick {
+  font-size: 15px;
+  padding: 10px 14px;
+  margin: 0 8px 8px 0;
+  border: 1px solid #1a237e;
+  border-radius: 20px;
+  background: #fff;
+  color: #1a237e;
+  cursor: pointer;
+}
+.af-pick:hover { background: #e8eaf6; }
+.af-switch {
+  font-size: 13px;
+  padding: 4px 0;
+  border: none;
+  background: none;
+  color: #1a237e;
+  text-decoration: underline;
+  cursor: pointer;
+}
 
 /* iOS向けのインストール案内。バナーにもオーバーレイにもしない。 */
 .pwa-ios-hint {
