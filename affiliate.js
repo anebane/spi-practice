@@ -89,10 +89,12 @@ var Affiliate = (function () {
       program: "neo",
       years: ["2027", "2028"],
       // 学年で報酬が違う（同じリンク。学年は申込内容で判定される）。確定率24.27%は学年共通。
-      // 27卒 30,000円 / 28卒 7,000円 は 2026-11-23〜2027-01-23 のキャンペーン値。
-      // ⚠️ 期限後は 22,500円 / 2,000円 に戻る見込み → 2027年卒 5,461 / 2028年卒 485 に直す
-      //    （28卒は OfferBox の 827 を下回り、並び順が入れ替わる）。
-      value: { "2027": 7281, "2028": 1699 },
+      // value は通常の報酬（27卒 22,500円 / 28卒 2,000円）での実効単価。
+      // 2026-11-23〜2027-01-23 はキャンペーン（30,000円 / 7,000円）で campaign.value を使う。
+      // 期限が過ぎると自動で value に戻り、28卒は OfferBox（827）より後ろに下がる。
+      // ⚠️ 手で戻す運用にすると、戻し忘れても画面上は何も壊れて見えない。
+      value: { "2027": 5461, "2028": 485 },
+      campaign: { until: "2027-01-23", value: { "2027": 7281, "2028": 1699 } },
       audience: "student",
       conversion: "interview",      // 面談を実施して初めて成果になる
       active: true,
@@ -440,8 +442,16 @@ var Affiliate = (function () {
   }
 
   // 1件あたりの実効単価（額面 × 確定率）。学年で報酬が違う案件は { "2027": n } で持つ。
-  function valueFor(p, year) {
+  /** 今日の日付（日本時間）を "YYYY-MM-DD" で返す。キャンペーンの期限と比べる。 */
+  function todayJst() {
+    return new Date(Date.now() + 9 * 3600 * 1000).toISOString().slice(0, 10);
+  }
+
+  // today は検査から日付を差し替えるためのもの。省略すると今日（日本時間）。
+  function valueFor(p, year, today) {
     var v = p && p.value;
+    var c = p && p.campaign;
+    if (c && (today || todayJst()) <= c.until) v = c.value;   // until の日まではキャンペーン
     if (v && typeof v === "object") return v[year] || 0;
     return v || 0;
   }
@@ -450,7 +460,7 @@ var Affiliate = (function () {
    * 区分に合う枠を1つだけ返す。合う案件が無ければ null（呼び出し側で全部の枠に戻す）。
    * 並びは実効単価の高い順。value が無い案件は後ろ。
    */
-  function selectBySegment(percent, segId) {
+  function selectBySegment(percent, segId, today) {
     var seg = findSegment(segId);
     if (!seg) return null;
     var sel = selectByScore(percent);
@@ -464,7 +474,7 @@ var Affiliate = (function () {
     var pos = {};
     ids.forEach(function (id, i) { pos[id] = i; });
     ids.sort(function (a, b) {
-      var d = valueFor(PROGRAMS[b], seg.year) - valueFor(PROGRAMS[a], seg.year);
+      var d = valueFor(PROGRAMS[b], seg.year, today) - valueFor(PROGRAMS[a], seg.year, today);
       return d || pos[a] - pos[b];
     });
     return { band: sel.band, segment: seg.id,

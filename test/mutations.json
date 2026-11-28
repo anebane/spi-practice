@@ -3714,7 +3714,7 @@
     "name": "区分の中を実効単価の順に並べない",
     "why": "2027年卒を選んだ人の先頭に単価の低い案件が出る。区分を分けた意味（単価順）が消えても画面上は何も壊れて見えない",
     "file": "affiliate.js",
-    "find": "      var d = valueFor(PROGRAMS[b], seg.year) - valueFor(PROGRAMS[a], seg.year);",
+    "find": "      var d = valueFor(PROGRAMS[b], seg.year, today) - valueFor(PROGRAMS[a], seg.year, today);",
     "replace": "      var d = 0;",
     "expect": "affiliate"
   },
@@ -3764,6 +3764,38 @@
     "file": "affiliate.js",
     "find": "      years: [\"2027\", \"2028\"],\n      value: 827,",
     "replace": "      value: 827,",
+    "expect": "affiliate"
+  },
+  {
+    "name": "キャンペーンの期限を見ない（期限後もキャンペーン単価のまま）",
+    "why": "2027-01-24 以降も neo の28卒が 1,699円扱いで OfferBox より上に並び続ける。戻し忘れと同じで、画面上は何も壊れて見えない",
+    "file": "affiliate.js",
+    "find": "    if (c && (today || todayJst()) <= c.until) v = c.value;   // until の日まではキャンペーン",
+    "replace": "    if (c) v = c.value;",
+    "expect": "affiliate"
+  },
+  {
+    "name": "キャンペーンを使わない（期間中も通常単価）",
+    "why": "期間中の27卒 neo が 5,461円扱いになる。並び順は変わらないので、値そのものを見ないと気づけない",
+    "file": "affiliate.js",
+    "find": "    if (c && (today || todayJst()) <= c.until) v = c.value;   // until の日まではキャンペーン",
+    "replace": "",
+    "expect": "affiliate"
+  },
+  {
+    "name": "キャンペーン最終日を期限切れ扱いにする",
+    "why": "until は「この日まで有効」。< にすると最終日の1日だけ通常単価になり、境界のずれは目視では見つからない",
+    "file": "affiliate.js",
+    "find": "(today || todayJst()) <= c.until",
+    "replace": "(today || todayJst()) < c.until",
+    "expect": "affiliate"
+  },
+  {
+    "name": "区分の並び替えに日付を渡さない",
+    "why": "検査で日付を差し替えても並び順は今日の日付で決まり、期限後の並びを確かめられなくなる",
+    "file": "affiliate.js",
+    "find": "      var d = valueFor(PROGRAMS[b], seg.year, today) - valueFor(PROGRAMS[a], seg.year, today);",
+    "replace": "      var d = valueFor(PROGRAMS[b], seg.year) - valueFor(PROGRAMS[a], seg.year);",
     "expect": "affiliate"
   }
 ]
