@@ -317,8 +317,11 @@
     </div>
   </div>
 
+  <!-- ⚠️ 試験・結果・解説の画面には data-nosnippet を付ける。初期HTMLでは非表示でも
+       Googleは読んでしまい、トップの検索結果の説明文が「残り時間 --:--」のような
+       試験UIの断片になっていた（2026-09に確認）。test/html.spec.js が検査する。 -->
   <!-- ===== 試験画面 ===== -->
-  <div id="screen-exam" class="screen">
+  <div id="screen-exam" class="screen" data-nosnippet>
     <header class="exam-header">
       <div class="exam-header-left">
         <span class="exam-logo">適性検査 無限ドリル <span class="beta-badge-sm">β</span></span>
@@ -398,7 +401,7 @@
   </div>
 
   <!-- ===== 結果画面 ===== -->
-  <div id="screen-result" class="screen">
+  <div id="screen-result" class="screen" data-nosnippet>
     <div class="result-container">
       <h2 class="result-title">試験結果</h2>
 
@@ -462,7 +465,7 @@
   </div>
 
   <!-- ===== 解説画面 ===== -->
-  <div id="screen-review" class="screen">
+  <div id="screen-review" class="screen" data-nosnippet>
     <header class="exam-header">
       <div class="exam-header-left">
         <span class="exam-logo">解説</span>

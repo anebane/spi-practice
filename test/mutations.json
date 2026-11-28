@@ -3781,5 +3781,13 @@
     "find": "      return id && programs && programs[id] && programs[id].active === true;",
     "replace": "      return id && (!programs[id] || programs[id].active === true);",
     "expect": "affiliate"
+  },
+  {
+    "name": "試験画面から data-nosnippet を外す",
+    "why": "トップの検索結果の説明文が「残り時間 --:--」のような試験UIの断片に戻る。画面上は何も変わらないので気づけない",
+    "file": "index.html",
+    "find": "<div id=\"screen-exam\" class=\"screen\" data-nosnippet>",
+    "replace": "<div id=\"screen-exam\" class=\"screen\">",
+    "expect": "html"
   }
 ]

@@ -787,6 +787,28 @@ for (const m of sm.matchAll(/<loc>([^<]+)<\/loc>/g)) {
   }
 }
 
+// --- 試験UIが検索結果の説明文に使われないか ---
+//
+// 試験・結果・解説の画面は初期HTMLでは非表示だが、Googleは中身を読む。
+// 実際にトップの説明文が「残り時間 --:--」のような試験UIの断片になっていた。
+// data-nosnippet を外すと、また説明文に UI の文字が出る。
+{
+  const SCREENS = ["screen-exam", "screen-result", "screen-review"];
+  let checked = 0;
+  for (const p of pages) {
+    const html = fs.readFileSync(path.join(ROOT, p), "utf8");
+    for (const id of SCREENS) {
+      const m = html.match(new RegExp('<div[^>]*\\bid="' + id + '"[^>]*>'));
+      if (!m) continue;
+      checked++;
+      if (!/\bdata-nosnippet\b/.test(m[0])) {
+        fail(p, "試験UIの画面に data-nosnippet が無い", `#${id} … 検索結果の説明文に試験画面の文字が出る`);
+      }
+    }
+  }
+  cov.covered("data-nosnippet を調べた画面", checked, 3);
+}
+
 console.log(`HTML ${pages.length}ページを検査`);
 cov.print();
 for (const p of cov.failures) failures.push({ f: "検査対象", rule: p, detail: "" });
