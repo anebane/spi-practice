@@ -3765,5 +3765,13 @@
     "find": "      years: [\"2027\", \"2028\"],\n      value: 827,",
     "replace": "      value: 827,",
     "expect": "affiliate"
+  },
+  {
+    "name": "試験画面から data-nosnippet を外す",
+    "why": "トップの検索結果の説明文が「残り時間 --:--」のような試験UIの断片に戻る。画面上は何も変わらないので気づけない",
+    "file": "index.html",
+    "find": "<div id=\"screen-exam\" class=\"screen\" data-nosnippet>",
+    "replace": "<div id=\"screen-exam\" class=\"screen\">",
+    "expect": "html"
   }
 ]
