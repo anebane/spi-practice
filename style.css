@@ -1497,7 +1497,10 @@ button.cta-btn { border: none; font-size: 16px; cursor: pointer; font-family: in
    視覚的に完敗して目線が素通りする。押せるものに見せる。
    ⚠️ href / rel / アンカーテキスト / 1x1計測img は配布物なので変更しないこと。
       ここで変えているのは見た目だけ。 */
-.af-link {
+/* ⚠️ セレクタは .af-block a.af-link にする。.af-link だけだと、記事ページの
+   .legal-body a（color: #1a237e、詳細度が上）に負けて、紺の地に紺の文字になり
+   ボタンの文言が見えなくなっていた（2026-11-28に発見。記事末の枠すべてが該当）。 */
+.af-block a.af-link {
   display: inline-block;
   font-size: 16px;
   font-weight: 700;
@@ -1507,7 +1510,7 @@ button.cta-btn { border: none; font-size: 16px; cursor: pointer; font-family: in
   border-radius: 8px;
   text-decoration: none;
 }
-.af-link:hover { background: #283593; }
+.af-block a.af-link:hover { background: #283593; color: #fff; }
 .af-lead { font-size: 14px; color: #444; margin-bottom: 10px; }
 /* 卒業年の選択。選ぶと、その年に成果条件が合う案件だけが単価順に出る（affiliate.js）。 */
 .af-intro { font-size: 15px; color: #333; margin: 20px 0 8px; }

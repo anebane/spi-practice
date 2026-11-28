@@ -3765,5 +3765,21 @@
     "find": "      years: [\"2027\", \"2028\"],\n      value: 827,",
     "replace": "      value: 827,",
     "expect": "affiliate"
+  },
+  {
+    "name": "本文中の枠で active を見ない",
+    "why": "使わないと決めた予備素材（kimisuka_general 等）を data-programs に書くと、そのまま本文に出る",
+    "file": "affiliate-article.js",
+    "find": "      return id && programs && programs[id] && programs[id].active === true;",
+    "replace": "      return id && programs && programs[id];",
+    "expect": "affiliate"
+  },
+  {
+    "name": "本文中の枠で存在しない案件IDを落とさない",
+    "why": "打ち間違えたIDが残り、render が空の枠を出すか、PR表記だけが残る",
+    "file": "affiliate-article.js",
+    "find": "      return id && programs && programs[id] && programs[id].active === true;",
+    "replace": "      return id && (!programs[id] || programs[id].active === true);",
+    "expect": "affiliate"
   }
 ]
