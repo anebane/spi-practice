@@ -507,6 +507,30 @@ function checkNoteAfterEveryLink(host, where, programs) {
   cov.covered("面の名前", checked, 5);
 }
 
+// --- 本文中の枠に出す案件の決め方 ---
+//
+// 本文中の枠は data-programs に手で案件IDを書く。打ち間違いや予備素材
+// （active: false）をそのまま出すと、空の枠か、使わないと決めた素材が出る。
+{
+  const { inlinePrograms } = require("../affiliate-article.js");
+  const h = loadAffiliate();
+  const P = h.Affiliate._programs;
+  const activeId = Object.keys(P).find(id => P[id].active === true);
+  const inactiveId = Object.keys(P).find(id => P[id].active !== true);
+  let checked = 0;
+  if (activeId) {
+    checked++;
+    const got = inlinePrograms(activeId + "  nosuch", P);
+    if (got.join(",") !== activeId) fail("本文中の枠の案件の決め方が違う", `${activeId} nosuch → [${got.join(",")}]（期待 [${activeId}]）`);
+  }
+  if (inactiveId) {
+    checked++;
+    const got = inlinePrograms(inactiveId, P);
+    if (got.length) fail("本文中の枠に予備素材が出る", `${inactiveId} は active でないのに [${got.join(",")}]`);
+  }
+  cov.covered("本文中の枠の案件", checked, 2);
+}
+
 // --- 記事面でも、点数が無いだけで枠が消えないか ---
 //
 // ⚠️ 記事には試験の点数が無い。「点数が無い＝不明だから出さない」に倒すと

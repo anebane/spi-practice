@@ -802,6 +802,9 @@ HTMLの並びを1行動かすだけで壊れるうえ、広告が返ってこな
 - affiliate_* イベントに ab_group と segment を付与。affiliate_segment_select で選択を計測
 - 次: 公開後に A8「広告掲載URL管理」へOfferBox掲載URLを提出（本人作業）。12月中旬に affiliate_click / visible と segment 別の反応を確認
 
+## 2026-11-28: 記事ページの送客を直す（PR #7）
+- 記事・分野ページ26面で、アフィリエイトボタンが紺の地に紺の文字で読めなかった（`.legal-body a` が `.af-link` より詳細度が上）。`.af-block a.af-link` に修正。記事側のクリックがほぼ0だった一因の可能性が高い
+- 性格検査の記事（自己分析の節）に本文中の枠 `#affiliate-inline`（data-programs="offerbox"）を追加。placement は `article-spi-seikaku-kensa-inline` で記事末の枠と分けて測る
 ## 2026-11-28: AdSense再審査の準備（PR #9）
 - AdSense管理画面: 「要確認／有用性の低いコンテンツ」（2026-09-15）のまま。ポリシー違反・警告はなし、ads.txt は本番で正しい。再審査ボタンは押せる状態
 - 9/15以降に記事・分野別解説・公務員版・英語版が増え、サイトマップ39URL中37本がインデックス済み（未登録は en/test-formats, en/ratios）

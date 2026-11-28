@@ -45,12 +45,35 @@
     return a || b;
   }
 
+  /**
+   * 本文中の枠（id="affiliate-inline"）に出す案件を決める。
+   * data-programs に案件IDを空白区切りで書く。active でない・存在しない案件は落とす
+   * （予備素材を本文に出してしまう・打ち間違いで空の枠が残る、を防ぐ）。
+   * 本文中の枠は、記事の文脈に合う1件だけを置く用途（例: 性格検査の記事の
+   * 自己分析の節に OfferBox の適性診断）。下の属性ごとの枠は従来どおり記事末に出す。
+   */
+  function inlinePrograms(attr, programs) {
+    return String(attr || "").split(/\s+/).filter(function (id) {
+      return id && programs && programs[id] && programs[id].active === true;
+    });
+  }
+
+  function renderInline(placement) {
+    var host = document.getElementById("affiliate-inline");
+    if (!host || typeof Affiliate === "undefined") return false;
+    var ids = inlinePrograms(host.getAttribute("data-programs"), Affiliate._programs);
+    if (!ids.length) { host.style.display = "none"; return false; }
+    // placement は記事末の枠と分ける。本文中と記事末のどちらが押されたかを後から言えるように
+    return Affiliate.render(host, { programs: ids, band: "none", placement: placement + "-inline" });
+  }
+
   function init() {
     var placement = placementOf(location.pathname);
 
     // ネットワーク広告。アフィリエイトとは独立に出す
     // （片方が無くても、もう片方は出す）。
     renderNetworkAd(placement);
+    renderInline(placement);
 
     var host = document.getElementById("affiliate-article");
     if (!host) return;
@@ -73,6 +96,6 @@
 
   // 検査から placement の導き方だけを確かめられるようにしておく
   if (typeof module !== "undefined" && module.exports) {
-    module.exports = { placementOf: placementOf };
+    module.exports = { placementOf: placementOf, inlinePrograms: inlinePrograms };
   }
 })();
