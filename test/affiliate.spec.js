@@ -635,6 +635,79 @@ function checkNoteAfterEveryLink(host, where, programs) {
   cov.covered("出し分けを調べた素材", checked, 4);
 }
 
+// --- 卒業年の区分で絞ったとき、成果にならない学年の案件が出ないか ---
+//
+// ⚠️ 区分の絞り込みは PROGRAMS[].years だけを見る。years と注記の学年が
+//    ずれると「2028年卒」を選んだ人に 2026・2027年卒限定の案件が出る
+//    （= 全件否認）。そこで (1) 学生向け案件は years を必ず持つ
+//    (2) years と注記の学年が集合として一致する (3) 区分の結果に、
+//    その学年を years に持たない案件が混ざらない、の3つを見る。
+{
+  const h = loadAffiliate();
+  const P = h.Affiliate._programs;
+  const SEG = h.Affiliate._segments || [];
+  let checked = 0;
+  for (const id of Object.keys(P)) {
+    const p = P[id];
+    if (p.audience !== "student" || p.active !== true) continue;
+    checked++;
+    if (!Array.isArray(p.years) || !p.years.length) {
+      fail("学生向け案件に years が無い", `${id}: 卒業年の区分を選んだ人には永久に出ない`);
+      continue;
+    }
+    const inNote = ((p.note || "").match(/20\d{2}(?=年卒)/g) || []).slice().sort().join(",");
+    const ys = p.years.slice().sort().join(",");
+    if (inNote !== ys) {
+      fail("years と注記の学年が違う", `${id}: years[${ys}] / 注記[${inNote}]… 区分の絞り込みと注記が食い違う`);
+    }
+  }
+  cov.covered("years を調べた学生向け案件", checked, 2);
+
+  let segs = 0;
+  for (const sg of SEG) {
+    const r = h.Affiliate.selectBySegment(80, sg.id);
+    if (!r) continue;
+    segs++;
+    if (r.blocks.length !== 1) fail("区分を選んだのに枠が1つでない", `${sg.id}: ${r.blocks.length}枠`);
+    const ids = r.blocks[0].programs;
+    for (const id of ids) {
+      if (P[id].audience !== sg.audience) {
+        fail("区分と属性が食い違う案件が出る", `${sg.id} に ${id}（${P[id].audience}）`);
+      }
+      if (sg.year && (P[id].years || []).indexOf(sg.year) === -1) {
+        fail("対象外の学年の案件が出る", `${sg.id} に ${id}（対象 ${(P[id].years || []).join("・")}）… 全件否認`);
+      }
+    }
+    for (let i = 1; i < ids.length; i++) {
+      const vf = h.Affiliate._valueFor;
+      if (vf(P[ids[i - 1]], sg.year) < vf(P[ids[i]], sg.year)) {
+        fail("区分の中が実効単価の順に並んでいない", `${sg.id}: ${ids.join(" > ")}`);
+      }
+    }
+    // 絞った枠でも、PR表記と注記はリンクの数だけ出る
+    h.reset();
+    const host = h.makeHost();
+    const drawn = h.Affiliate.renderAll(host, { percent: 80, placement: "test", segment: sg.id });
+    if (drawn !== 1) fail("区分を選んだ描画で枠が1つでない", `${sg.id}: ${drawn}`);
+    const n = checkPrBeforeEveryLink(host, "renderAll(" + sg.id + ")");
+    if (n !== ids.length) fail("区分の描画でリンク数が合わない", `${sg.id}: 描画 ${n} / 選択 ${ids.length}`);
+    checkNoteAfterEveryLink(host, "renderAll(" + sg.id + ")", P);
+    const v = h.events.filter(e => e.name === "affiliate_view");
+    if (!v.length || v[0].params.segment !== sg.id) {
+      fail("affiliate_view に区分が乗っていない", `${sg.id}: ${v.length ? v[0].params.segment : "送信なし"}`);
+    }
+  }
+  // 学生の2区分と既卒の1区分。どれかが0件になるのは素材の欠落
+  cov.covered("卒業年の区分", segs, 3);
+
+  // 知らない区分（古い保存値など）は全部の枠に戻す。枠ごと消さない
+  h.reset();
+  const host2 = h.makeHost();
+  const d2 = h.Affiliate.renderAll(host2, { percent: 80, placement: "test", segment: "y1999" });
+  const want = h.Affiliate.selectByAudience(80).blocks.length;
+  if (d2 !== want) fail("知らない区分で枠が減る", `描画 ${d2} / 全体 ${want}`);
+}
+
 // --- 出力 ---
 console.log("広告枠の不変条件を検査");
 cov.print();

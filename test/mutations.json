@@ -291,8 +291,8 @@
     "name": "affiliate_click から audience を落とす",
     "why": "クリックした層が分からなくなる。承認・否認の原因を切り分けられない",
     "file": "affiliate.js",
-    "find": "          audience: p.audience\n        });",
-    "replace": "        });",
+    "find": "          audience: p.audience,\n          segment: opt.segment || \"none\"\n        });",
+    "replace": "          segment: opt.segment || \"none\"\n        });",
     "expect": "affiliate"
   },
   {
@@ -1019,8 +1019,8 @@
     "name": "クリックの計測を二重登録する",
     "why": "リスナーが2回張られてクリックが2件記録される。成果と計測がずれる",
     "file": "affiliate.js",
-    "find": "      a.addEventListener(\"click\", function () {\n        track(\"affiliate_click\", {\n          program: p.program,\n          creative: id,\n          score_band: opt.band || \"unknown\",\n          placement: opt.placement || \"unknown\",\n          audience: p.audience\n        });\n      });",
-    "replace": "      a.addEventListener(\"click\", function () {\n        track(\"affiliate_click\", {\n          program: p.program,\n          creative: id,\n          score_band: opt.band || \"unknown\",\n          placement: opt.placement || \"unknown\",\n          audience: p.audience\n        });\n      });\n      a.addEventListener(\"click\", function () {\n        track(\"affiliate_click\", {\n          program: p.program,\n          creative: id,\n          score_band: opt.band || \"unknown\",\n          placement: opt.placement || \"unknown\",\n          audience: p.audience\n        });\n      });",
+    "find": "      a.addEventListener(\"click\", function () {\n        track(\"affiliate_click\", {\n          program: p.program,\n          creative: id,\n          score_band: opt.band || \"unknown\",\n          placement: opt.placement || \"unknown\",\n          audience: p.audience,\n          segment: opt.segment || \"none\"\n        });\n      });",
+    "replace": "      a.addEventListener(\"click\", function () {\n        track(\"affiliate_click\", {\n          program: p.program,\n          creative: id,\n          score_band: opt.band || \"unknown\",\n          placement: opt.placement || \"unknown\",\n          audience: p.audience,\n          segment: opt.segment || \"none\"\n        });\n      });\n      a.addEventListener(\"click\", function () {\n        track(\"affiliate_click\", {\n          program: p.program,\n          creative: id,\n          score_band: opt.band || \"unknown\",\n          placement: opt.placement || \"unknown\",\n          audience: p.audience,\n          segment: opt.segment || \"none\"\n        });\n      });",
     "expect": "affiliate"
   },
   {
@@ -1731,8 +1731,8 @@
     "name": "面談型の注記から面談の記述を消す",
     "why": "登録だけで終わったつもりになる。利用者の期待と違い、成果にもならない。2026-09-03に注記の対象学年と勤務地を成果条件へ合わせたため find を更新",
     "file": "affiliate.js",
-    "find": "      note: \"対象は2026年卒・2027年卒の学生で、希望勤務地が東京・神奈川・千葉・埼玉・大阪・京都・兵庫の方です。登録後にキャリアアドバイザーとの面談があります。\",",
-    "replace": "      note: \"対象は2026年卒・2027年卒の学生で、希望勤務地が東京・神奈川・千葉・埼玉・大阪・京都・兵庫の方です。\",",
+    "find": "      note: \"対象は2027年卒・2028年卒の学生で、希望勤務地が東京・神奈川・千葉・埼玉・大阪・京都・兵庫の方です。登録後にキャリアアドバイザーとの面談があります。\",",
+    "replace": "      note: \"対象は2027年卒・2028年卒の学生で、希望勤務地が東京・神奈川・千葉・埼玉・大阪・京都・兵庫の方です。\",",
     "expect": "affiliate"
   },
   {
@@ -1747,16 +1747,16 @@
     "name": "投入した素材を出し分けに足し忘れる",
     "why": "素材はあるのにどの面にも永久に出ない。画面上は何も起きないので気づけない",
     "file": "affiliate.js",
-    "find": "    var all = [\"kimisuka_spi\", \"neo\", \"uzuz_it\", \"uzuz_second\"];",
-    "replace": "    var all = [\"kimisuka_spi\", \"uzuz_it\", \"uzuz_second\"];",
+    "find": "    var all = [\"kimisuka_spi\", \"offerbox\", \"neo\", \"uzuz_it\", \"uzuz_second\"];",
+    "replace": "    var all = [\"kimisuka_spi\", \"neo\", \"uzuz_it\", \"uzuz_second\"];",
     "expect": "affiliate"
   },
   {
     "name": "予備の素材を出してしまう",
     "why": "使わないと決めた素材が枠に出る。測定の対象がずれる",
     "file": "affiliate.js",
-    "find": "    var all = [\"kimisuka_spi\", \"neo\", \"uzuz_it\", \"uzuz_second\"];",
-    "replace": "    var all = [\"kimisuka_spi\", \"neo\", \"uzuz_it\", \"uzuz_second\", \"kimisuka_general\"];",
+    "find": "    var all = [\"kimisuka_spi\", \"offerbox\", \"neo\", \"uzuz_it\", \"uzuz_second\"];",
+    "replace": "    var all = [\"kimisuka_spi\", \"offerbox\", \"neo\", \"uzuz_it\", \"uzuz_second\", \"kimisuka_general\"];",
     "expect": "affiliate"
   },
   {
@@ -1905,10 +1905,10 @@
   },
   {
     "name": "neo の注記の対象学年を成果条件とずらす",
-    "why": "2026-09-03まで「2027年卒・2028年卒」と書いていたが、成果条件は「2026年卒・2027年卒」。対象外の学年に申し込ませる形で、出れば全件否認になる",
+    "why": "成果条件の対象学年は年度で変わる（2026-09-03時点は2026・2027年卒、2026-11-28時点は2027・2028年卒）。古い学年のまま残すと、対象外の学年に申し込ませる形で全件否認になる",
     "file": "affiliate.js",
-    "find": "      note: \"対象は2026年卒・2027年卒の学生で、",
-    "replace": "      note: \"対象は2027年卒・2028年卒の学生で、",
+    "find": "      note: \"対象は2027年卒・2028年卒の学生で、",
+    "replace": "      note: \"対象は2026年卒・2027年卒の学生で、",
     "expect": "affiliate"
   },
   {
@@ -1963,8 +1963,8 @@
     "name": "affiliate_impression から creative を落とす",
     "why": "program だけでは同じ広告主の素材（キミスカのSPI用と汎用）を区別できず、素材ごとの差が測れない",
     "file": "affiliate.js",
-    "find": "        program: p.program,\n        creative: id,\n        score_band: opt.band || \"unknown\",\n        placement: opt.placement || \"unknown\",\n        audience: p.audience\n      });\n\n      // 計測用の1x1",
-    "replace": "        program: p.program,\n        score_band: opt.band || \"unknown\",\n        placement: opt.placement || \"unknown\",\n        audience: p.audience\n      });\n\n      // 計測用の1x1",
+    "find": "        program: p.program,\n        creative: id,\n        score_band: opt.band || \"unknown\",\n        placement: opt.placement || \"unknown\",\n        audience: p.audience,\n        segment: opt.segment || \"none\"\n      });\n\n      // 計測用の1x1",
+    "replace": "        program: p.program,\n        score_band: opt.band || \"unknown\",\n        placement: opt.placement || \"unknown\",\n        audience: p.audience,\n        segment: opt.segment || \"none\"\n      });\n\n      // 計測用の1x1",
     "expect": "affiliate"
   },
   {
@@ -3709,5 +3709,29 @@
     "find": "NetAd.render(\"network-ad-result\", \"result\", \"result-\" + PROFILE_ID, { fresh: true });",
     "replace": "NetAd.render(\"network-ad-result\", \"result\", \"result-\" + PROFILE_ID);",
     "expect": "app"
+  },
+  {
+    "name": "区分の中を実効単価の順に並べない",
+    "why": "2027年卒を選んだ人の先頭に単価の低い案件が出る。区分を分けた意味（単価順）が消えても画面上は何も壊れて見えない",
+    "file": "affiliate.js",
+    "find": "      var d = valueFor(PROGRAMS[b], seg.year) - valueFor(PROGRAMS[a], seg.year);",
+    "replace": "      var d = 0;",
+    "expect": "affiliate"
+  },
+  {
+    "name": "neo の years を古い学年のままにする",
+    "why": "区分の絞り込みは years だけを見る。注記を直して years を直し忘れると、対象外の学年を選んだ人に出る（全件否認）",
+    "file": "affiliate.js",
+    "find": "      years: [\"2027\", \"2028\"],\n      // 学年で報酬が違う",
+    "replace": "      years: [\"2026\", \"2027\"],\n      // 学年で報酬が違う",
+    "expect": "affiliate"
+  },
+  {
+    "name": "affiliate_view から区分を落とす",
+    "why": "どの卒業年を選んだ人が反応したかが分からず、区分ごとの出し分けの効果を測れない",
+    "file": "affiliate.js",
+    "find": "      audience: aud || \"unknown\",\n      segment: opt.segment || \"none\"",
+    "replace": "      audience: aud || \"unknown\"",
+    "expect": "affiliate"
   }
 ]
