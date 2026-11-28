@@ -120,6 +120,12 @@ var Affiliate = (function () {
     if (p.profile === undefined) {
       p.profile = (typeof ACTIVE_PROFILE !== "undefined" && ACTIVE_PROFILE) ? ACTIVE_PROFILE : "spi";
     }
+    // ABテストの群を乗せる。app.js の trackEvent は一括で付けているが、
+    // ここは gtag を直接呼ぶので素通りしていた（2026-09-30に発覚。
+    // affiliate_* だけ ab_group が (not set) で、群別のクリック率が出せなかった）。
+    if (p.ab_group === undefined && typeof abGroup === "function") {
+      p.ab_group = abGroup();
+    }
     gtag("event", name, p);
   }
 
