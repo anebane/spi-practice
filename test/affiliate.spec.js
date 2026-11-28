@@ -663,21 +663,43 @@ function checkNoteAfterEveryLink(host, where, programs) {
   }
   cov.covered("years を調べた学生向け案件", checked, 2);
 
+  // 区分の結果1つを調べる。実データと、学年を1つに絞った仮の状態の両方に使う。
+  // ⚠️ 今の学生向け案件はどれも 2027・2028年卒の両方が対象なので、実データだけでは
+  //    学年の絞り込みが壊れても結果が変わらず、検査が永久に発火しない。
+  function checkSegment(r, sg, label) {
+    if (r.blocks.length !== 1) fail("区分を選んだのに枠が1つでない", `${label}: ${r.blocks.length}枠`);
+    const ids = r.blocks[0].programs;
+    for (const id of ids) {
+      if (P[id].audience !== sg.audience) {
+        fail("区分と属性が食い違う案件が出る", `${label} に ${id}（${P[id].audience}）`);
+      }
+      if (sg.year && (P[id].years || []).indexOf(sg.year) === -1) {
+        fail("対象外の学年の案件が出る", `${label} に ${id}（対象 ${(P[id].years || []).join("・")}）… 全件否認`);
+      }
+    }
+    return ids;
+  }
+
+  // 学年で成果条件が変わる案件（neo は年度で対象が入れ替わる）を想定し、
+  // 1件の years を片方の学年だけにして、もう片方の区分に出ないかを見る。
+  {
+    const victimId = Object.keys(P).find(id => P[id].audience === "student" && P[id].active === true);
+    const sgOther = SEG.find(x => x.year === "2028");
+    if (victimId && sgOther) {
+      const kept = P[victimId].years;
+      P[victimId].years = ["2027"];
+      const r = h.Affiliate.selectBySegment(80, sgOther.id);
+      if (r) checkSegment(r, sgOther, sgOther.id + "（" + victimId + " を2027年卒限定にした仮の状態）");
+      P[victimId].years = kept;
+    }
+  }
+
   let segs = 0;
   for (const sg of SEG) {
     const r = h.Affiliate.selectBySegment(80, sg.id);
     if (!r) continue;
     segs++;
-    if (r.blocks.length !== 1) fail("区分を選んだのに枠が1つでない", `${sg.id}: ${r.blocks.length}枠`);
-    const ids = r.blocks[0].programs;
-    for (const id of ids) {
-      if (P[id].audience !== sg.audience) {
-        fail("区分と属性が食い違う案件が出る", `${sg.id} に ${id}（${P[id].audience}）`);
-      }
-      if (sg.year && (P[id].years || []).indexOf(sg.year) === -1) {
-        fail("対象外の学年の案件が出る", `${sg.id} に ${id}（対象 ${(P[id].years || []).join("・")}）… 全件否認`);
-      }
-    }
+    const ids = checkSegment(r, sg, sg.id);
     for (let i = 1; i < ids.length; i++) {
       const vf = h.Affiliate._valueFor;
       if (vf(P[ids[i - 1]], sg.year) < vf(P[ids[i]], sg.year)) {

@@ -3733,5 +3733,37 @@
     "find": "      audience: aud || \"unknown\",\n      segment: opt.segment || \"none\"",
     "replace": "      audience: aud || \"unknown\"",
     "expect": "affiliate"
+  },
+  {
+    "name": "区分の絞り込みで学年を見ない",
+    "why": "2028年卒を選んだ人に、2027年卒限定の案件（年度で対象が変わる neo など）が出る。全件否認",
+    "file": "affiliate.js",
+    "find": "      if (seg.year) return (p.years || []).indexOf(seg.year) !== -1;",
+    "replace": "      if (seg.year) return true;",
+    "expect": "affiliate"
+  },
+  {
+    "name": "区分の絞り込みで属性を見ない",
+    "why": "既卒を選んだ人に学生限定の案件（キミスカ・OfferBox）が出る。全件否認",
+    "file": "affiliate.js",
+    "find": "      if (!p || p.audience !== seg.audience) return false;",
+    "replace": "      if (!p) return false;",
+    "expect": "affiliate"
+  },
+  {
+    "name": "区分を選んだのに枠を2つ返す",
+    "why": "同じ案件が2回並び、PR表記と計測も2重になる。区分で1枠に絞った意味が消える",
+    "file": "affiliate.js",
+    "find": "blocks: [{ audience: seg.audience, heading: seg.heading, programs: ids }] };",
+    "replace": "blocks: [{ audience: seg.audience, heading: seg.heading, programs: ids }, { audience: seg.audience, heading: seg.heading, programs: ids }] };",
+    "expect": "affiliate"
+  },
+  {
+    "name": "OfferBox の years を消す",
+    "why": "学生向け案件が years を持たないと、卒業年を選んだ人には永久に出ない。画面上は何も壊れて見えない",
+    "file": "affiliate.js",
+    "find": "      years: [\"2027\", \"2028\"],\n      value: 827,",
+    "replace": "      value: 827,",
+    "expect": "affiliate"
   }
 ]
