@@ -207,7 +207,12 @@
     timeLimitSec: 90,
     validate: function(v) {
       var unionPct = v.pctA + v.pctB - v.pctAB;
+      // ⚠️ 答えだけでなく、問題文の「全体の45%」などが表す人数も整数にする。
+      //    2026-10-04 に利用者から「350人の45%は157.5人で、人数として成立しない」と
+      //    報告があった。答えが整数でも、途中の人数が小数になる問題は不自然。
+      var whole = function (pct) { return (v.total * pct) % 100 === 0; };
       return v.pctAB <= Math.min(v.pctA, v.pctB) && unionPct <= 100 && unionPct > 0 &&
+             whole(v.pctA) && whole(v.pctB) && whole(v.pctAB) &&
              Number.isInteger(v.total * (100 - unionPct) / 100);
     }
   });
