@@ -801,11 +801,15 @@ if (failures.length) process.exitCode = 1;
       const i1 = tb.header.indexOf(m[2] + "年"), i2 = tb.header.indexOf(m[3] + "年");
       if (i1 < 0 || i2 < 0) return null;
       const a = tb.body[m[1]][i1], b = tb.body[m[1]][i2];
-      // .5境界は上下どちらの丸めも許容（濃度算と同じ理由。102.5% で実測）
-      const r = (b - a) / a * 100;
-      const cands = Math.abs(r - Math.floor(r) - 0.5) < 1e-6
-        ? [Math.floor(r), Math.floor(r) + 1] : [Math.round(r + 1e-9)];
-      return { cands, tol: 0.5 };
+      // ⚠️ 設問は「小数点以下を四捨五入。減少ならマイナス」と言い切っている。
+      //    .5 は 0 から遠い側（47.5→48、-47.5→-48）の1つだけを正解とする。
+      //    以前は .5 なら上下どちらも許容していたため、Math.round(-47.5)=-47 と
+      //    浮動小数の誤差（57.5 → 57.4999… → 57）が見逃され、2026-12-01 に
+      //    利用者から「正解が違う」と報告されるまで約1%の出題で正解が誤っていた。
+      //    整数だけで計算する（(b-a)/a*100 は浮動小数で .5 を割り込む）。
+      const d = b - a;
+      const absR = Math.floor((Math.abs(d) * 200 + a) / (a * 2));
+      return { cands: [d < 0 ? -absR : absR], tol: 0 };
     },
     (q) => { // 構成比から金額（table_composition_01）
       const t1 = String(q.text).match(/総額: ([\d,]+)円/);
@@ -996,7 +1000,11 @@ if (failures.length) process.exitCode = 1;
     },
     shugo_percent_01: (t) => {
       const m = t.match(/^(\d+)人にアンケートを取ったところ、スポーツが好きな人は全体の(\d+)%、音楽が好きな人は全体の(\d+)%、両方好きな人は全体の(\d+)%/);
-      return m ? +m[1] * (100 - (+m[2] + +m[3] - +m[4])) / 100 : null;
+      if (!m) return null;
+      // ⚠️ 「350人の45%」は157.5人で、人数として成立しない（2026-10-04 に利用者から報告）。
+      //    文面の割合が表す人数がどれか1つでも整数にならなければ、解き直せない問題として落とす。
+      if ([m[2], m[3], m[4]].some(p => (+m[1] * +p) % 100 !== 0)) return NaN;
+      return +m[1] * (100 - (+m[2] + +m[3] - +m[4])) / 100;
     }
   };
 
@@ -1011,7 +1019,8 @@ if (failures.length) process.exitCode = 1;
         const x = SOLVERS[t.id](String(q.text));
         if (x === null || x === undefined || !isFinite(x)) {
           unparsed++;
-          if (bad.length < 3) bad.push(`${t.id}: 文面を読めない「${String(q.text).slice(0, 50)}」`);
+          const why = Number.isNaN(x) ? "途中の人数が整数にならない" : "文面を読めない";
+          if (bad.length < 3) bad.push(`${t.id}: ${why}「${String(q.text).slice(0, 50)}」`);
           continue;
         }
         checked++;
@@ -1333,7 +1342,7 @@ if (failures.length) process.exitCode = 1;
   })();
 
   const t = TEMPLATES.find(x => x.id === "suiron_cond_01");
-  let checked = 0, unparsed = 0, zero = 0, mismatch = 0;
+  let checked = 0, unparsed = 0, zero = 0, mismatch = 0, givenAway = 0;
   if (t) {
     for (let i = 0; i < 600; i++) {
       const q = GEN.generateQuestion(t);
@@ -1362,6 +1371,9 @@ if (failures.length) process.exitCode = 1;
       const sols = PERMS5.filter(p => conds.every(c =>
         c.kind === "gt" ? p[c.a] > p[c.b] : p[c.a] === c.k));
       checked++;
+      // 問い先の値を「〜は3である」と言い切っていたら、問題文が答えを書いている。
+      // 2026-10-24 に利用者から報告があった（実測で出題の約21%）。
+      if (conds.some(c => c.kind === "eq" && c.a === ask)) { givenAway++; continue; }
       if (!sols.length) { zero++; continue; }
       const vals = new Set(sols.map(p => p[ask]));
       // 選択肢は「1つ」〜「4つ」。正解indexの+1が候補の個数と一致するはず
@@ -1371,10 +1383,10 @@ if (failures.length) process.exitCode = 1;
   }
   cov.covered("条件からの絞り込みで検証した問題", checked, 100);
   console.log(`\n条件からの絞り込みの検証: ${checked}問を全順列で数え直し`);
-  if (checked && zero + mismatch + unparsed === 0) {
-    console.log("   ✅ すべて候補の個数が選択肢の正解と一致");
+  if (checked && zero + mismatch + unparsed + givenAway === 0) {
+    console.log("   ✅ すべて候補の個数が選択肢の正解と一致（問い先の値を条件で言い切った問題も無し）");
   } else {
-    console.log(`   ❌ 解なし ${zero} / 個数不一致 ${mismatch} / パース不能 ${unparsed} / 検証数 ${checked}`);
+    console.log(`   ❌ 解なし ${zero} / 個数不一致 ${mismatch} / 問題文が答えを言っている ${givenAway} / パース不能 ${unparsed} / 検証数 ${checked}`);
     process.exitCode = 1;
   }
 }

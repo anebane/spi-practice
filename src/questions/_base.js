@@ -560,8 +560,15 @@ function buildCondPuzzle(n, target) {
     var order = [];
     for (var w = 0; w < n; w++) order.push(w);
     shuffleArray(order);
+    // ⚠️ 「〜は3である」と言い切った相手を問い先にしない。問題文に答えが
+    //    書いてあることになり（必ず1通り）、推論の問題として成立しない。
+    //    2026-10-24 に利用者から「問題文で答えを言ってしまっている」と報告があり、
+    //    実測すると出題の約21%がこの形だった。
+    var given = conds.filter(function (c) { return c.kind === "eq"; })
+                     .map(function (c) { return c.a; });
     for (var oi = 0; oi < order.length; oi++) {
       var idx = order[oi];
+      if (given.indexOf(idx) !== -1) continue;
       var vals = [];
       for (var s = 0; s < sols.length; s++) {
         if (vals.indexOf(sols[s][idx]) === -1) vals.push(sols[s][idx]);

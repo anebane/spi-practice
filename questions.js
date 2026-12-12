@@ -563,8 +563,15 @@ function buildCondPuzzle(n, target) {
     var order = [];
     for (var w = 0; w < n; w++) order.push(w);
     shuffleArray(order);
+    // ⚠️ 「〜は3である」と言い切った相手を問い先にしない。問題文に答えが
+    //    書いてあることになり（必ず1通り）、推論の問題として成立しない。
+    //    2026-10-24 に利用者から「問題文で答えを言ってしまっている」と報告があり、
+    //    実測すると出題の約21%がこの形だった。
+    var given = conds.filter(function (c) { return c.kind === "eq"; })
+                     .map(function (c) { return c.a; });
     for (var oi = 0; oi < order.length; oi++) {
       var idx = order[oi];
+      if (given.indexOf(idx) !== -1) continue;
       var vals = [];
       for (var s = 0; s < sols.length; s++) {
         if (vals.indexOf(sols[s][idx]) === -1) vals.push(sols[s][idx]);
@@ -2946,7 +2953,12 @@ var COND_SCENES_P = [
     timeLimitSec: 90,
     validate: function(v) {
       var unionPct = v.pctA + v.pctB - v.pctAB;
+      // ⚠️ 答えだけでなく、問題文の「全体の45%」などが表す人数も整数にする。
+      //    2026-10-04 に利用者から「350人の45%は157.5人で、人数として成立しない」と
+      //    報告があった。答えが整数でも、途中の人数が小数になる問題は不自然。
+      var whole = function (pct) { return (v.total * pct) % 100 === 0; };
       return v.pctAB <= Math.min(v.pctA, v.pctB) && unionPct <= 100 && unionPct > 0 &&
+             whole(v.pctA) && whole(v.pctB) && whole(v.pctAB) &&
              Number.isInteger(v.total * (100 - unionPct) / 100);
     }
   });
@@ -4689,6 +4701,12 @@ var CONSEC_SCENES = [
   });
 })();
 
+// 丸める前の増減率の表示。割り切れれば「= 47.5」、割り切れなければ「≒ 33.33」。
+function fmtRaw(raw) {
+  var r2 = Math.round(raw * 100) / 100;
+  return (Math.abs(raw - r2) < 1e-9 ? "= " : "≒ ") + r2;
+}
+
 // 図表で使う語彙。⚠️ この型は templateText を持たないので、
 // 「テンプレート文字列を訳す」方式が使えない。語彙をここに出して lang で引く。
 // ⚠️ 日本語の側は既存の出力と1文字も変えないこと（test/generator.spec.js が検算する）。
@@ -4708,7 +4726,13 @@ var ZUHYO_WORDS = {
     sales2Ask: function (p, y1, y2) { return p + "の" + y1 + "から" + y2 + "への増減率は何%か。（小数点以下を四捨五入。減少の場合はマイナスを付ける）"; },
     sales2ExpLead: function (p) { return p + "の販売数:"; },
     count: function (n) { return n + "個"; },
-    sales2Rate: function (v2, v1, r) { return "増減率 = (" + v2 + " - " + v1 + ") / " + v1 + " × 100 = " + r + "%"; },
+    // raw は丸める前の値。小数になるときは「どう丸めたか」まで見せる。
+    //    結果の数字だけだと、47.5% を自分で 48 と丸めた利用者が答え合わせできない。
+    sales2Rate: function (v2, v1, raw, r) {
+      var head = "増減率 = (" + v2 + " - " + v1 + ") / " + v1 + " × 100";
+      if (raw === r) return head + " = " + r + "%";
+      return head + " " + fmtRaw(raw) + "%\n小数点以下を四捨五入して " + r + "%";
+    },
     // table_composition_01（構成比）
     // ⚠️ 支出の総額の刻み。日本の月間家計は20万〜39万円なので10000刻み。
     //    英語版（英国）は £2,000〜£3,900 なので100刻みにする。
@@ -4876,7 +4900,11 @@ var ZUHYO_WORDS = {
     sales2Ask: function (p, y1, y2) { return "What is the percentage change in units sold for " + p + " from " + y1 + " to " + y2 + "? (Round to the nearest whole number. Use a minus sign for a decrease.)"; },
     sales2ExpLead: function (p) { return "Units sold for " + p + ":"; },
     count: function (n) { return n + " units"; },
-    sales2Rate: function (v2, v1, r) { return "Percentage change = (" + v2 + " - " + v1 + ") / " + v1 + " × 100 = " + r + "%"; },
+    sales2Rate: function (v2, v1, raw, r) {
+      var head = "Percentage change = (" + v2 + " - " + v1 + ") / " + v1 + " × 100";
+      if (raw === r) return head + " = " + r + "%";
+      return head + " " + fmtRaw(raw) + "%\nRounded to the nearest whole number: " + r + "%";
+    },
     // table_composition_01
     // ⚠️ 英国の家計に「教育費」の費目は普通は立たない（公立が原則無償）。
     //    Education を Utilities（光熱・通信費）に替える。
@@ -5147,12 +5175,20 @@ var ZUHYO_WORDS = {
       var cols = tableData.cols;
       var val1 = tableData.data[product][cols[0]];
       var val2 = tableData.data[product][cols[cols.length - 1]];
-      var changeRate = Math.round((val2 - val1) / val1 * 100);
+      // ⚠️ 四捨五入は整数だけで計算する。2026-12-01 に利用者から「正解が違う」と
+      //    報告があった。Math.round((val2 - val1) / val1 * 100) には2つの穴があった:
+      //    ・浮動小数の誤差: 4000→6300 は 57.5% だが 57.49999… になり 57 と出していた
+      //    ・負の .5 は 0 側に丸まる: Math.round(-47.5) は -47（正しくは -48）
+      //    実測で出題の約1%（20万回中2059回）が誤った正解になっていた。
+      var diff = val2 - val1;
+      var absRate = Math.floor((Math.abs(diff) * 200 + val1) / (val1 * 2));
+      var changeRate = diff < 0 ? -absRate : absRate;
+      var rawRate = diff * 100 / val1;
       return {
         text: L.sales2Intro + "\n\n" + formatTable(tableData, lang) + "\n\n" + L.sales2Ask(product, cols[0], cols[cols.length - 1]),
         answer: changeRate,
         unit: "%",
-        explanation: L.sales2ExpLead(product) + "\n" + cols[0] + ": " + L.count(val1) + "\n" + cols[cols.length - 1] + ": " + L.count(val2) + "\n\n" + L.sales2Rate(val2, val1, changeRate)
+        explanation: L.sales2ExpLead(product) + "\n" + cols[0] + ": " + L.count(val1) + "\n" + cols[cols.length - 1] + ": " + L.count(val2) + "\n\n" + L.sales2Rate(val2, val1, rawRate, changeRate)
       };
     },
     answerType: "number",

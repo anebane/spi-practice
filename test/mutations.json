@@ -3789,5 +3789,29 @@
     "find": "<div id=\"screen-exam\" class=\"screen\" data-nosnippet>",
     "replace": "<div id=\"screen-exam\" class=\"screen\">",
     "expect": "html"
+  },
+  {
+    "name": "増減率を Math.round の素の丸めに戻す",
+    "why": "2026-12-01 の利用者報告。負の .5 が 0 側に丸まり（-47.5→-47）、浮動小数の誤差で 57.5 が 57 になる。解説も同じ値を出すので内部整合し、表からの独立再計算でしか捕まらない",
+    "file": "src/questions/09-zuhyo.js",
+    "find": "      var changeRate = diff < 0 ? -absRate : absRate;\n",
+    "replace": "      var changeRate = Math.round(diff / val1 * 100);\n",
+    "expect": "generator"
+  },
+  {
+    "name": "条件からの絞り込みで、言い切った相手を問い先にする",
+    "why": "2026-10-24 の利用者報告。「箱Rは3である」と書いて箱Rを問うと、問題文が答えを言っている。候補の個数は正しいので個数の検査だけでは捕まらない",
+    "file": "src/questions/_base.js",
+    "find": "      if (given.indexOf(idx) !== -1) continue;\n",
+    "replace": "",
+    "expect": "generator"
+  },
+  {
+    "name": "集合の割合問題で途中の人数が小数になる組を許す",
+    "why": "2026-10-04 の利用者報告。「350人の45%」は157.5人。答えは整数なので答えを見る検査では捕まらない",
+    "file": "src/questions/03-shugo.js",
+    "find": "             whole(v.pctA) && whole(v.pctB) && whole(v.pctAB) &&\n",
+    "replace": "",
+    "expect": "generator"
   }
 ]
