@@ -485,6 +485,28 @@ body {
   overflow-y: auto;
   min-height: 0;
 }
+/* 表・グラフのある問題（app.js が #screen-exam に .exam-data を付ける）。
+ * ⚠️ 画面の高さ固定をやめ、ページ全体でスクロールさせる。問題文の枠だけが
+ *    スクロールする通常の作りだと、選択肢やボタンの分だけ枠が縮み、表の大きい
+ *    問題やスマホでは問題文と表を狭い枠の中で行き来することになっていた
+ *    （2026-12-12 に利用者から要望）。
+ * ⚠️ 残り時間が見えなくならないよう、ヘッダーはスクロールしても上に残す。 */
+#screen-exam.exam-data {
+  height: auto;
+  min-height: 100vh;
+  overflow: visible;
+}
+#screen-exam.exam-data .exam-header {
+  position: sticky;
+  top: 0;
+}
+#screen-exam.exam-data .exam-body {
+  flex: none;
+  overflow: visible;
+}
+#screen-exam.exam-data .question-content {
+  flex: none;
+}
 .question-content .question-chart-canvas {
   display: block;
   max-width: 100%;
