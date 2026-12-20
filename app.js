@@ -771,6 +771,16 @@
       contentEl.innerHTML = renderQuestionText(q.text);
     }
 
+    // ⚠️ 表・グラフのある問題は、問題文の枠ではなくページ全体でスクロールさせる。
+    //    試験画面は高さを画面に固定し、問題文の枠の中だけがスクロールする作り。
+    //    選択肢や操作ボタンの分だけ枠が縮むので、表の大きい問題やスマホでは
+    //    狭い枠の中で問題文と表を行ったり来たりすることになっていた
+    //    （2026-12-12 に利用者から要望）。見た目の切り替えは style.css の .exam-data。
+    var examEl = document.getElementById("screen-exam");
+    if (hasDataFigure(q)) examEl.classList.add("exam-data");
+    else examEl.classList.remove("exam-data");
+    window.scrollTo(0, 0);
+
     // 回答エリア
     renderAnswerArea(q);
 
@@ -791,6 +801,13 @@
     btnAnswer.disabled = false;
     document.getElementById("btn-skip").style.display = "";
     document.getElementById("btn-peek").style.display = "";
+  }
+
+  /** 表（Markdownの表）かグラフを含む問題か。renderQuestionText と同じ判定。 */
+  function hasDataFigure(q) {
+    if (q.chartConfig) return true;
+    var text = q.text || "";
+    return text.indexOf("|") !== -1 && text.indexOf("---|") !== -1;
   }
 
   function renderQuestionText(text) {

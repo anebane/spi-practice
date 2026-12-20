@@ -694,6 +694,29 @@ run("2本目の試験の広告", () => {
   }
 });
 
+// --- 表・グラフのある問題だけ、ページ全体でスクロールする ---
+// 2026-12-12 の利用者要望（狭い枠の中で問題文と表を行き来していた）。
+// 推論と図表を混ぜて出題し、1問ごとに「表かグラフがある ⇔ .exam-data が付く」を見る。
+// 図表のあとに推論が来たとき、付けっぱなしになっていないことも同じ検査で見える。
+run("表・グラフの問題はページ全体でスクロール", () => {
+  const h = createHarness({ questionCount: 20, visibleCategories: [1, 9] });
+  h.start();
+  let data = 0, plain = 0;
+  for (let i = 0; i < 30 && !h.onResult(); i++) {
+    const c = h.byId("question-content");
+    const hasFigure = c.innerHTML.indexOf("<table") !== -1 || c.children.length > 0;
+    const marked = h.byId("screen-exam").classList.contains("exam-data");
+    if (hasFigure) data++; else plain++;
+    if (hasFigure !== marked) {
+      fail("表・グラフの問題のスクロール", `${i + 1}問目: 表/グラフ=${hasFigure} なのに .exam-data=${marked}`);
+      break;
+    }
+    c.children.length = 0;
+    h.answerOne();
+  }
+  if (!data || !plain) fail("表・グラフの問題のスクロール", `表/グラフの問題 ${data}問・それ以外 ${plain}問。両方出ないと検査にならない`);
+});
+
 // ============================================================
 // 出力
 // ============================================================

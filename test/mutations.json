@@ -3813,5 +3813,21 @@
     "find": "             whole(v.pctA) && whole(v.pctB) && whole(v.pctAB) &&\n",
     "replace": "",
     "expect": "generator"
+  },
+  {
+    "name": "表・グラフの問題に exam-data を付けない",
+    "why": "2026-12-12 の利用者要望。付かないと表の問題が狭い枠の中のスクロールに戻る。見た目だけの変化で例外も出ない",
+    "file": "app.js",
+    "find": "    if (hasDataFigure(q)) examEl.classList.add(\"exam-data\");\n    else examEl.classList.remove(\"exam-data\");\n",
+    "replace": "    examEl.classList.remove(\"exam-data\");\n",
+    "expect": "app"
+  },
+  {
+    "name": "exam-data を外し忘れる",
+    "why": "図表のあとに出た推論などでも画面の高さ固定が外れたままになる",
+    "file": "app.js",
+    "find": "    else examEl.classList.remove(\"exam-data\");\n",
+    "replace": "",
+    "expect": "app"
   }
 ]
