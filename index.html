@@ -243,6 +243,138 @@
       </div>
 
 
+      <!-- 解き方の要点（例題つき）。
+           ⚠️ トップが「ツールの画面だけ」だと、検索でもAdSense審査でも中身の薄いページと
+              扱われる（2026-12-07にAdSenseで「有用性の低いコンテンツ」で不承認）。
+              分野ごとの考え方と例題をトップ自体に置き、詳しい解説ページへつなぐ。
+           ⚠️ 例題の数値は説明用の固定値。出題はランダム生成なので、ここを覚えても本番の練習にはならない。
+           ⚠️ 分野の数を書かない（test/html.spec.js が検査する）。 -->
+      <section class="home-guide" id="guide">
+        <h2 class="faq-heading">SPI非言語の解き方の要点（例題つき）</h2>
+        <p class="home-guide-lead">非言語の問題は、分野ごとに「最初の一手」が決まっています。まずはどの分野にも共通する3つの手順を押さえ、そのあと分野ごとの考え方を例題で確認してください。WEBテスティングでは電卓が使えるので、計算そのものより<strong>式の立て方</strong>で差がつきます。</p>
+
+        <div class="guide-common">
+          <h3>全分野に共通する3つの手順</h3>
+          <ol>
+            <li><strong>基準と単位をそろえる。</strong>「何に対する％か」「時速か分速か」を、式を立てる前に決めます。損益算・割合・速度算の失点の多くはここです。</li>
+            <li><strong>変わらないものを探す。</strong>濃度算なら食塩の重さ、仕事算なら仕事の総量。動かない量を軸にすると、式が1本で立ちます。</li>
+            <li><strong>答えの範囲で検算する。</strong>2つを混ぜた濃度は必ず元の2つの間、2人でやる仕事は1人より早く終わる。範囲の外に出たら計算をやり直します。</li>
+          </ol>
+        </div>
+
+        <article class="guide-item">
+          <h3>推論</h3>
+          <p>条件を頭の中で保持せず、不等号や表に書き出します。相対的な条件（AはBより前）は1本の不等式につなげられないかを探し、設問が「確実にいえるもの」を問うときは、条件を満たすすべての並びで成り立つかを確かめます。</p>
+          <div class="guide-example">
+            <p class="guide-q"><span class="guide-tag">例題</span>P・Q・R・Sの4人の身長について、PはQより高く、RはPより高く、SはQより低い。2番目に高いのは誰か。</p>
+            <p class="guide-a"><span class="guide-tag">解き方</span>R＞P、P＞Q、Q＞S をつなぐと R＞P＞Q＞S。2番目は <strong>P</strong>。</p>
+          </div>
+          <p class="guide-more"><a href="categories/suiron/">推論の解き方をくわしく読む</a></p>
+        </article>
+
+        <article class="guide-item">
+          <h3>場合の数・確率</h3>
+          <p>最初に「順番を区別するか」を決めます。並べる・役を割り当てるなら順列（P）、選ぶだけなら組み合わせ（C）。確率は分子と分母を同じ数え方でそろえ、「少なくとも1つ」が出たら「1 −（1つも起きない確率）」で求めます。</p>
+          <div class="guide-example">
+            <p class="guide-q"><span class="guide-tag">例題</span>コインを3回投げるとき、少なくとも1回表が出る確率は。</p>
+            <p class="guide-a"><span class="guide-tag">解き方</span>3回とも裏になる確率は 1/2 × 1/2 × 1/2 = 1/8。よって 1 − 1/8 = <strong>7/8</strong>。</p>
+          </div>
+          <p class="guide-more"><a href="categories/kakuritsu/">場合の数・確率の解き方をくわしく読む</a></p>
+        </article>
+
+        <article class="guide-item">
+          <h3>集合</h3>
+          <p>ベン図を描き、重なりを二重に数えないようにします。2つの集合なら「AまたはB ＝ A ＋ B − 両方」。全体から引けば「どちらでもない」人数が出ます。</p>
+          <div class="guide-example">
+            <p class="guide-q"><span class="guide-tag">例題</span>40人のクラスで、犬を飼っている人が12人、猫を飼っている人が9人、両方飼っている人が4人。どちらも飼っていない人は何人か。</p>
+            <p class="guide-a"><span class="guide-tag">解き方</span>どちらかを飼っている人は 12 ＋ 9 − 4 = 17人。40 − 17 = <strong>23人</strong>。</p>
+          </div>
+          <p class="guide-more"><a href="categories/shugo/">集合の解き方をくわしく読む</a></p>
+        </article>
+
+        <article class="guide-item">
+          <h3>損益算</h3>
+          <p>利益率は原価に対する割合、割引率は定価に対する割合です。基準が違うので、％どうしを足したり引いたりせず、原価 → 定価 → 売価 → 利益の順に1つずつ計算します。</p>
+          <div class="guide-example">
+            <p class="guide-q"><span class="guide-tag">例題</span>原価800円の商品に25%の利益を見込んで定価をつけ、定価の1割引きで売った。利益はいくらか。</p>
+            <p class="guide-a"><span class="guide-tag">解き方</span>定価 800 × 1.25 = 1,000円、売価 1,000 × 0.9 = 900円、利益 900 − 800 = <strong>100円</strong>。25% − 10% = 15% として120円とするのは誤りです。</p>
+          </div>
+          <p class="guide-more"><a href="categories/soneki/">損益算の解き方をくわしく読む</a></p>
+        </article>
+
+        <article class="guide-item">
+          <h3>速度算</h3>
+          <p>距離 ＝ 速さ × 時間 の1本だけで解けます。式を立てる前に単位をそろえ、2人が動く問題では、向かい合うなら速さの和、同じ向きに追いかけるなら速さの差で近づくと考えます。</p>
+          <div class="guide-example">
+            <p class="guide-q"><span class="guide-tag">例題</span>弟が分速60mで家を出た。その10分後に兄が分速100mで同じ道を追いかけた。兄が弟に追いつくのは、兄が出発してから何分後か。</p>
+            <p class="guide-a"><span class="guide-tag">解き方</span>兄の出発時点で2人の差は 60 × 10 = 600m。1分に 100 − 60 = 40m ずつ縮むので、600 ÷ 40 = <strong>15分後</strong>。</p>
+          </div>
+          <p class="guide-more"><a href="categories/sokudo/">速度算の解き方をくわしく読む</a></p>
+        </article>
+
+        <article class="guide-item">
+          <h3>仕事算</h3>
+          <p>仕事全体を1とおき、1日（1時間）あたりに進む量を出します。一緒に働くときは日数ではなく、この1日あたりの量を足します。</p>
+          <div class="guide-example">
+            <p class="guide-q"><span class="guide-tag">例題</span>ある仕事をAだけですると15日、Bだけですると10日かかる。2人で一緒にすると何日かかるか。</p>
+            <p class="guide-a"><span class="guide-tag">解き方</span>1日分は 1/15 ＋ 1/10 = 2/30 ＋ 3/30 = 1/6。よって <strong>6日</strong>。速いBの10日より短いので、範囲も合っています。</p>
+          </div>
+          <p class="guide-more"><a href="categories/shigoto/">仕事算の解き方をくわしく読む</a></p>
+        </article>
+
+        <article class="guide-item">
+          <h3>濃度算</h3>
+          <p>濃度は割合なので、そのまま足したり平均したりできません。まず食塩の重さを出し、水を足しても蒸発させても食塩の重さは変わらない、という一点で式を立てます。</p>
+          <div class="guide-example">
+            <p class="guide-q"><span class="guide-tag">例題</span>5%の食塩水300gから、水を100g蒸発させた。濃度は何%になるか。</p>
+            <p class="guide-a"><span class="guide-tag">解き方</span>食塩は 300 × 0.05 = 15g のまま。食塩水は 300 − 100 = 200g。15 ÷ 200 = 0.075 → <strong>7.5%</strong>。</p>
+          </div>
+          <p class="guide-more"><a href="categories/noudo/">濃度算の解き方をくわしく読む</a></p>
+        </article>
+
+        <article class="guide-item">
+          <h3>割合・比</h3>
+          <p>「〜の何%」の「〜」が基準です。増減率は変化前の値で割り、増減が続くときは足さずに掛けます。比は「1つぶんの大きさ」を先に出すと実数に直せます。</p>
+          <div class="guide-example">
+            <p class="guide-q"><span class="guide-tag">例題</span>ある店の今月の売上は48万円で、先月より20%増えた。先月の売上はいくらか。</p>
+            <p class="guide-a"><span class="guide-tag">解き方</span>先月 × 1.2 = 48万円 なので、48 ÷ 1.2 = <strong>40万円</strong>。48万円の20%を引いて38.4万円とするのは、基準を今月に取り違えた誤りです。</p>
+          </div>
+          <p class="guide-more"><a href="categories/wariai/">割合・比の解き方をくわしく読む</a></p>
+        </article>
+
+        <article class="guide-item">
+          <h3>図表の読み取り</h3>
+          <p>表を最初から全部読む必要はありません。設問が求めているのが「どの行・どの列・何年」かを先に決め、そのセルだけを取りに行きます。選択肢の差が大きいときは概算で絞り込めます。</p>
+          <div class="guide-example">
+            <p class="guide-q"><span class="guide-tag">例題</span>ある会社の売上が、前年250億円から今年290億円になった。増加率はおよそ何%か。</p>
+            <p class="guide-a"><span class="guide-tag">解き方</span>増えた分は 290 − 250 = 40億円。前年を基準に 40 ÷ 250 = 0.16 → <strong>16%</strong>。今年の290で割ると約13.8%になり、ずれます。</p>
+          </div>
+          <p class="guide-more"><a href="categories/zuhyo/">図表の読み取りの解き方をくわしく読む</a></p>
+        </article>
+
+        <article class="guide-item">
+          <h3>順列・組み合わせ</h3>
+          <p>条件ごとに選び方を数えて掛け合わせます。「男子から○人、女子から○人」のように段階を追って決めるなら積の法則（掛ける）、「AのときとBのとき」のように場合分けするなら和の法則（足す）です。</p>
+          <div class="guide-example">
+            <p class="guide-q"><span class="guide-tag">例題</span>男子4人、女子3人の中から、男子2人と女子1人を選ぶ方法は何通りか。</p>
+            <p class="guide-a"><span class="guide-tag">解き方</span>男子の選び方 4C2 = 6通り、女子の選び方 3C1 = 3通り。続けて選ぶので掛けて 6 × 3 = <strong>18通り</strong>。</p>
+          </div>
+          <p class="guide-more"><a href="categories/junretsu/">順列・組み合わせの解き方をくわしく読む</a></p>
+        </article>
+
+        <article class="guide-item">
+          <h3>規則性・方角</h3>
+          <p>数列はまず隣どうしの差を取り、差がそろわなければ差の差や比を見ます。方角の問題は東西と南北に分けて足し合わせ、最後に三平方の定理で直線距離を出します。</p>
+          <div class="guide-example">
+            <p class="guide-q"><span class="guide-tag">例題</span>3, 7, 13, 21, 31, □ の□に入る数は。</p>
+            <p class="guide-a"><span class="guide-tag">解き方</span>差は 4, 6, 8, 10 と2ずつ増えている。次の差は12なので、31 ＋ 12 = <strong>43</strong>。</p>
+          </div>
+          <p class="guide-more"><a href="categories/kisokusei/">規則性・方角の解き方をくわしく読む</a></p>
+        </article>
+
+        <p class="home-guide-lead">例題の数値は説明のための一例です。このサイトの模擬試験では、同じ考え方の問題を毎回ちがう数値で出題します。解き方を読んだら、上の「出題分野」でその分野だけを選び、練習モードで1問ずつ解説を確認しながら解いてみてください。</p>
+      </section>
+
       <!-- 分野別の解き方。
            ⚠️ トップから**直接**リンクすること。2026-09-17まで「分野一覧」への
               リンク1本だけで、16枚の解説ページはトップから2ホップ先にあった。
