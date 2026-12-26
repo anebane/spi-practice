@@ -900,8 +900,13 @@ if (failures.length) process.exitCode = 1;
   const fams = TEMPLATES.filter(t => /^table_/.test(t.id));
   let checked = 0, mismatch = 0, unparsed = 0;
   const bad = [];
+  // ⚠️ 増減率（table_sales_02）の丸め誤りは .5 ちょうどの組でしか起きず、出題の約1%。
+  //    100回だと 0.99^100 ≈ 37% の確率で1問も当たらず、変異「増減率を Math.round の
+  //    素の丸めに戻す」が生き残っていた（2026-12-26 にCIで発覚、手元で20回中8回見逃し）。
+  //    2000回なら見逃しは 0.99^2000 ≈ 2e-9。表の生成は軽いので、この型だけ増やす。
+  const RARE = { table_sales_02: 2000 };
   for (const t of fams) {
-    for (let i = 0; i < N; i++) {
+    for (let i = 0; i < (RARE[t.id] || N); i++) {
       const q = GEN.generateQuestion(t);
       if (!q) continue;
       let res = null;
